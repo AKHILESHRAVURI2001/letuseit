@@ -36,6 +36,8 @@ for (const p of pages) {
 
       if (p.tool) {
         const home = page.locator("#lui-bar a");
+        // the bar is folded into a menu button
+        await page.locator("#lui-bar .lui-menu").click();
         await expect(home).toBeVisible();
         expect(await home.getAttribute("href")).toMatch(/\/letuseit\/$/);
       }
@@ -82,7 +84,9 @@ test("Home bar can be dragged and remembers its spot", async ({ page }) => {
   expect(Math.abs(after.y - before.y)).toBeLessThan(3);
   await page.locator("#lui-bar .lui-grip").dblclick();
   expect((await bar.boundingBox()).y).toBeGreaterThan(700);
-  // a plain click on Home still navigates
+  // the menu button opens Home and the theme toggle; a plain click on Home still navigates
+  await expect(page.locator("#lui-bar a")).toBeHidden();
+  await page.locator("#lui-bar .lui-menu").click();
   await page.locator("#lui-bar a").click();
   await expect(page).toHaveURL(/\/letuseit\/$/);
 });

@@ -125,8 +125,14 @@ and the one `sitemap.xml` line.
 </head>
 ```
 - `../shared/site.js` must be in `<head>`, **without** `defer` or `async`. It already gives the page: the Home
-  button, the light/dark toggle, the site icon, offline caching and the feature sidebar. Do not build any of
-  these yourself. Do not add a favicon, a theme toggle, a "back" link or a service worker.
+  button, the light/dark toggle, the site icon, offline caching, the feature sidebar and themed dialogs. Do not
+  build any of these yourself. Do not add a favicon, a theme toggle, a "back" link or a service worker.
+- The Home button is a small menu button floating at bottom-left on every screen size (visitors can drag it);
+  `.wrap` already keeps 88px bottom padding for it. Keep content clear of that spot.
+- **Dialogs:** never use the browser's `alert()`, `confirm()` or `prompt()`. Use the shared ones, which return
+  Promises: `await letuseit.alert(msg)`, `await letuseit.confirm(msg, { ok: 'Delete', danger: true })` (true/false),
+  `await letuseit.prompt(msg, defaultValue)` (string, or null on Cancel). Options: `title`, `ok`, `cancel`,
+  `danger`, `placeholder`.
 - `../shared/base.css` gives the palette (light + dark), page layout and ready-made classes: `.wrap` `.panel` `.grid`
   `.split` `.field` `.btn` `.btn.primary` `.stats` `.stat.main/.good/.bad` `.table-box` `.note` `.err` `.row`.
   Use them; your own CSS only adds what is specific to the tool.
@@ -184,10 +190,12 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 syst
 | `--good` / `--bad` | only for meaning: profit/loss, valid/invalid |
 
 - **No other colours.** No hex values outside this block. No gradients.
+- **Colours only through CSS variables.** If you need a colour the palette lacks, define it once as a variable: the
+  light value in `:root { ... }` and the dark value in `:root[data-theme="dark"] { ... }`. Rules use `var(--name)`
+  only, never a raw `#hex` or `rgba()`. Only exception: print or export output (always on white).
 - **Light mode is the default and must look right first.**
 - **Dark mode is only via `:root[data-theme="dark"]`** (the toggle sets it). **Never** use
-  `@media (prefers-color-scheme: dark)`. If you add a colour rule that isn't a variable, add its dark version
-  under `:root[data-theme="dark"] .your-class`.
+  `@media (prefers-color-scheme: dark)`.
 
 ### Shape and spacing
 - **`border-radius` max 6px everywhere** (`var(--radius)` or `var(--radius-sm)`). No pills, no circles, no `50%`, no `999px`.
@@ -272,6 +280,8 @@ Go through this list and fix anything that fails before replying:
 - [ ] Folder name is lowercase-kebab-case and not reserved.
 - [ ] Every page has `lang="en"`, the viewport meta, a `<title>… · letuseit</title>`, a description, and `../shared/site.js` in `<head>` without `defer`.
 - [ ] No hand-made Home button, theme toggle, favicon or service worker, and nothing hides the shared Home button.
+- [ ] No `alert()`, `confirm()` or `prompt()`; dialogs use `letuseit.alert/confirm/prompt`.
+- [ ] Every colour is a `var(--name)` with light and dark values.
 - [ ] The palette block is used; no other hex colours; no gradients.
 - [ ] No `prefers-color-scheme` anywhere; dark mode works through `[data-theme="dark"]`.
 - [ ] No `border-radius` above 6px (no `50%`, no `999px`).

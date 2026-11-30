@@ -8,15 +8,17 @@
  *      The choice is saved and shared by all tools. Applied before paint (no flash)
  *      by setting <html data-theme="dark">. Pages style dark mode with
  *      :root[data-theme="dark"] { ... }  — never with prefers-color-scheme.
- *   2. Adds a bar with a "Home" button and a theme toggle: fixed bottom-left on wide
- *      screens; on phones (<900px) a normal row at the top (inside the sections strip
- *      when the page has a sidebar), so it never covers content.
+ *   2. Adds a bar with a "Home" button and a theme toggle, floating bottom-left on every
+ *      screen size and draggable anywhere (by the grip on wide screens, by the menu
+ *      button itself on phones). It is folded into one small menu button that opens
+ *      Home and the theme toggle.
  *      The home page gets only the theme API; its header has its own toggle.
  *   3. Remembers the last tools opened (localStorage "letuseit-recent") for the
  *      home page's Recent list.
  *   4. Registers the service worker (sw.js) for caching and offline use.
  *
  * API: window.letuseitTheme.get() / .set("light"|"dark") / .toggle()
+ *      window.letuseit.alert / .confirm / .prompt  (themed dialogs, see the end of this file)
  */
 (function () {
   var KEY = "letuseit-theme";
@@ -115,11 +117,11 @@
       "#lui-bar.lui-dragging,#lui-bar.lui-dragging *{cursor:grabbing}" +
       "[data-theme=dark] #lui-bar .lui-grip{color:#6f7780}" +
       "[data-theme=dark] #lui-bar .lui-grip:hover{color:#3cc4ac;background:rgba(60,196,172,.1)}" +
-      "@media (max-width:899px){#lui-bar{position:static;padding:10px 16px 0;touch-action:auto}#lui-bar .lui-grip{display:none}" +
-      "#lui-bar a,#lui-bar button{box-shadow:none}" +
-      "#lui-strip #lui-bar{padding:0;margin-left:2px;flex-shrink:0}" +
-      "}" +
-      "@media (max-width:400px){#lui-strip .lui-of{display:none}#lui-strip #lui-bar{margin-left:auto}}" +
+      "#lui-bar:not(.lui-open)>a,#lui-bar:not(.lui-open)>.lui-theme{display:none}" +
+      "#lui-bar.lui-rev>a,#lui-bar.lui-rev>.lui-theme{order:-1}" +
+      "#lui-bar.lui-open .lui-menu{border-color:#0d7a6b;color:#0d7a6b}" +
+      "[data-theme=dark] #lui-bar.lui-open .lui-menu{border-color:#3cc4ac;color:#3cc4ac}" +
+      "@media (max-width:899px){#lui-bar .lui-grip{display:none}}" +
       "@media print{#lui-bar{display:none}}";
     document.head.appendChild(style);
 
@@ -134,6 +136,7 @@
 
     var b = document.createElement("button");
     b.type = "button";
+    b.className = "lui-theme";
     function sync(theme) {
       b.innerHTML = window.letuseitTheme.icon(theme);
       var label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
@@ -151,28 +154,57 @@
     grip.innerHTML = '<svg viewBox="0 0 12 16" fill="currentColor"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="9" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="9" cy="13" r="1.4"/></svg>';
     a.draggable = false;
 
+    // All screens: the bar is folded into one small menu button; a click opens Home and the
+    // theme toggle beside it, another click (or Esc, or a click elsewhere) folds it again.
+    var ICON_MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>';
+    var ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    var menu = document.createElement("button");
+    menu.type = "button";
+    menu.className = "lui-menu";
+    // The menu button never moves: Home and the theme toggle open to its right, or to its
+    // left (lui-rev) when the bar sits near the right edge.
+    function setMenu(open) {
+      var before = menu.getBoundingClientRect();
+      bar.classList.toggle("lui-open", open);
+      bar.classList.remove("lui-rev");
+      menu.innerHTML = open ? ICON_CLOSE : ICON_MENU;
+      menu.title = open ? "Close menu" : "Menu: Home and theme";
+      menu.setAttribute("aria-label", menu.title);
+      menu.setAttribute("aria-expanded", String(open));
+      if (!before.width) return;
+      if (open && bar.getBoundingClientRect().right > window.innerWidth - 4) bar.classList.add("lui-rev");
+      var dx = before.left - menu.getBoundingClientRect().left;
+      if (Math.abs(dx) > 0.5) bar.style.left = Math.round(bar.getBoundingClientRect().left + dx) + "px";
+    }
+    menu.addEventListener("click", function () { setMenu(!bar.classList.contains("lui-open")); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && bar.classList.contains("lui-open")) { setMenu(false); menu.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      // composedPath: the clicked icon may already be swapped out of the DOM
+      if (bar.classList.contains("lui-open") && e.composedPath().indexOf(bar) < 0) setMenu(false);
+    });
+
     bar.appendChild(grip);
+    bar.appendChild(menu);
     bar.appendChild(a);
     bar.appendChild(b);
 
     buildSidebar();
 
-    // Wide screens: floating bottom-left. Phones: a row at the top, never over content.
+    // Floating bottom-left on every screen size.
     var wide = window.matchMedia("(min-width: 900px)");
-    function placeBar() {
-      var strip = document.getElementById("lui-strip");
-      if (wide.matches) document.body.appendChild(bar);
-      else if (strip) strip.appendChild(bar);
-      else document.body.insertBefore(bar, document.body.firstChild);
-    }
-    // Wide screens: the bar can be dragged anywhere. Its spot is saved (as a share of the free
-    // space, so it stays on screen after a resize) in localStorage "letuseit-bar-pos".
-    var POS = "letuseit-bar-pos";
+    function placeBar() { document.body.appendChild(bar); }
+    // The bar can be dragged anywhere. Its spot is saved (as a share of the free space, so it
+    // stays on screen after a resize) in localStorage: "letuseit-bar-pos" for wide screens,
+    // "letuseit-bar-pos-m" for phones, so moving it on one does not move it on the other.
+    var POS_WIDE = "letuseit-bar-pos";
+    function posKey() { return wide.matches ? POS_WIDE : POS_WIDE + "-m"; }
     function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
     function applyPos() {
       var p = null;
-      try { p = JSON.parse(localStorage.getItem(POS)); } catch (e) {}
-      if (!wide.matches || !p || typeof p.x !== "number" || typeof p.y !== "number") {
+      try { p = JSON.parse(localStorage.getItem(posKey())); } catch (e) {}
+      if (!p || typeof p.x !== "number" || typeof p.y !== "number") {
         bar.style.left = bar.style.top = bar.style.bottom = "";
         return;
       }
@@ -183,7 +215,7 @@
     var drag = null, moved = false;
     bar.addEventListener("dragstart", function (e) { e.preventDefault(); });
     bar.addEventListener("pointerdown", function (e) {
-      if (!wide.matches || e.button !== 0) return;
+      if (e.button !== 0) return;
       var r = bar.getBoundingClientRect();
       drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
       moved = false;
@@ -208,19 +240,20 @@
         x: (r.left - 4) / Math.max(1, window.innerWidth - bar.offsetWidth - 8),
         y: (r.top - 4) / Math.max(1, window.innerHeight - bar.offsetHeight - 8)
       };
-      try { localStorage.setItem(POS, JSON.stringify(pos)); } catch (e) {}
+      try { localStorage.setItem(posKey(), JSON.stringify(pos)); } catch (e) {}
     });
     // A drag must not also count as a click on Home or the theme button.
     bar.addEventListener("click", function (e) {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
     grip.addEventListener("dblclick", function () {
-      try { localStorage.removeItem(POS); } catch (e) {}
+      try { localStorage.removeItem(posKey()); } catch (e) {}
       applyPos();
     });
-    window.addEventListener("resize", applyPos);
+    window.addEventListener("resize", function () { if (bar.classList.contains("lui-open")) setMenu(false); applyPos(); });
 
     placeBar();
+    setMenu(false);
     applyPos();
     (wide.addEventListener ? wide.addEventListener.bind(wide, "change") : wide.addListener.bind(wide))(function () { placeBar(); applyPos(); });
   }
@@ -519,4 +552,135 @@
       navigator.serviceWorker.register(new URL("sw.js", root).href, { scope: root.href }).catch(function () {});
     });
   }
+})();
+
+/*
+ * Shared dialogs: themed replacements for the browser's alert / confirm / prompt.
+ * Every page that loads site.js gets them. They return Promises:
+ *   await letuseit.alert("Saved.")                       -> undefined
+ *   if (await letuseit.confirm("Delete it?")) { ... }    -> true | false
+ *   var name = await letuseit.prompt("File name:", "x")  -> string | null (cancel)
+ * Options (last argument, all optional): { title, ok, cancel, danger: true, placeholder }
+ */
+(function () {
+  var styled = false;
+  function addStyle() {
+    if (styled) return;
+    styled = true;
+    var s = document.createElement("style");
+    s.textContent =
+      ".lui-dlg-back{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;" +
+      "background:rgba(20,22,25,.45);font:400 15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}" +
+      ".lui-dlg{width:100%;max-width:420px;box-sizing:border-box;padding:20px;border-radius:6px;background:#ffffff;color:#17191c;" +
+      "border:1px solid #c4c4bc;box-shadow:0 10px 40px rgba(0,0,0,.18)}" +
+      ".lui-dlg h2{margin:0 0 8px;font-size:17px;font-weight:600}" +
+      ".lui-dlg p{margin:0 0 14px;white-space:pre-wrap;word-break:break-word}" +
+      ".lui-dlg input{display:block;width:100%;box-sizing:border-box;height:38px;margin:0 0 16px;padding:0 10px;border-radius:6px;" +
+      "font:inherit;background:#ffffff;color:inherit;border:1px solid #c4c4bc;outline:none}" +
+      ".lui-dlg input:focus{border-color:#0d7a6b;box-shadow:0 0 0 2px rgba(13,122,107,.2)}" +
+      ".lui-dlg-row{display:flex;justify-content:flex-end;gap:8px}" +
+      ".lui-dlg button{height:36px;min-width:80px;padding:0 14px;border-radius:6px;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;" +
+      "background:#ffffff;color:#17191c;border:1px solid #c4c4bc}" +
+      ".lui-dlg button:hover{border-color:#0d7a6b;color:#0d7a6b}" +
+      ".lui-dlg button:focus-visible{outline:2px solid #0d7a6b;outline-offset:2px}" +
+      ".lui-dlg button.lui-dlg-ok{background:#0d7a6b;border-color:#0d7a6b;color:#ffffff}" +
+      ".lui-dlg button.lui-dlg-ok:hover{background:#0a6458;color:#ffffff}" +
+      ".lui-dlg button.lui-dlg-danger{background:#b42318;border-color:#b42318}" +
+      ".lui-dlg button.lui-dlg-danger:hover{background:#912018}" +
+      "[data-theme=dark] .lui-dlg-back{background:rgba(0,0,0,.6)}" +
+      "[data-theme=dark] .lui-dlg{background:#171a1d;color:#e6e8ea;border-color:#3a4148;box-shadow:0 10px 40px rgba(0,0,0,.6)}" +
+      "[data-theme=dark] .lui-dlg input{background:#0f1113;border-color:#3a4148}" +
+      "[data-theme=dark] .lui-dlg input:focus{border-color:#3cc4ac;box-shadow:0 0 0 2px rgba(60,196,172,.25)}" +
+      "[data-theme=dark] .lui-dlg button{background:#171a1d;color:#e6e8ea;border-color:#3a4148}" +
+      "[data-theme=dark] .lui-dlg button:hover{border-color:#3cc4ac;color:#3cc4ac}" +
+      "[data-theme=dark] .lui-dlg button.lui-dlg-ok{background:#3cc4ac;border-color:#3cc4ac;color:#0f1113}" +
+      "[data-theme=dark] .lui-dlg button.lui-dlg-ok:hover{background:#5ad3be;color:#0f1113}" +
+      "[data-theme=dark] .lui-dlg button.lui-dlg-danger{background:#e5484d;border-color:#e5484d;color:#ffffff}" +
+      "@media print{.lui-dlg-back{display:none}}";
+    document.head.appendChild(s);
+  }
+
+  // kind: "alert" | "confirm" | "prompt"
+  function open(kind, message, value, opts) {
+    opts = opts || {};
+    addStyle();
+    return new Promise(function (resolve) {
+      var prev = document.activeElement;
+      var back = document.createElement("div");
+      back.className = "lui-dlg-back";
+      var box = document.createElement("div");
+      box.className = "lui-dlg";
+      box.setAttribute("role", kind === "alert" ? "alertdialog" : "dialog");
+      box.setAttribute("aria-modal", "true");
+
+      if (opts.title) {
+        var h = document.createElement("h2");
+        h.textContent = opts.title;
+        box.appendChild(h);
+      }
+      var p = document.createElement("p");
+      p.textContent = message == null ? "" : String(message);
+      p.id = "lui-dlg-msg";
+      box.setAttribute("aria-describedby", p.id);
+      box.appendChild(p);
+
+      var input = null;
+      if (kind === "prompt") {
+        input = document.createElement("input");
+        input.type = "text";
+        input.value = value == null ? "" : String(value);
+        if (opts.placeholder) input.placeholder = opts.placeholder;
+        input.setAttribute("aria-labelledby", p.id);
+        box.appendChild(input);
+      }
+
+      var row = document.createElement("div");
+      row.className = "lui-dlg-row";
+      var cancel = null;
+      if (kind !== "alert") {
+        cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = opts.cancel || "Cancel";
+        row.appendChild(cancel);
+      }
+      var ok = document.createElement("button");
+      ok.type = "button";
+      ok.className = "lui-dlg-ok" + (opts.danger ? " lui-dlg-danger" : "");
+      ok.textContent = opts.ok || "OK";
+      row.appendChild(ok);
+      box.appendChild(row);
+      back.appendChild(box);
+      document.body.appendChild(back);
+
+      function close(result) {
+        document.removeEventListener("keydown", onKey, true);
+        back.remove();
+        if (prev && prev.focus) try { prev.focus(); } catch (e) {}
+        resolve(result);
+      }
+      function done() { close(kind === "prompt" ? input.value : kind === "confirm" ? true : undefined); }
+      function quit() { close(kind === "prompt" ? null : kind === "confirm" ? false : undefined); }
+      function onKey(e) {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); quit(); }
+        else if (e.key === "Enter" && (e.target === input || e.target === ok || !box.contains(e.target))) { e.preventDefault(); e.stopPropagation(); done(); }
+        else if (e.key === "Tab") {
+          var f = [input, cancel, ok].filter(Boolean);
+          var i = f.indexOf(document.activeElement);
+          e.preventDefault();
+          f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+        }
+      }
+      document.addEventListener("keydown", onKey, true);
+      ok.addEventListener("click", done);
+      if (cancel) cancel.addEventListener("click", quit);
+      back.addEventListener("mousedown", function (e) { if (e.target === back && kind !== "alert") quit(); });
+
+      if (input) { input.focus(); input.select(); } else ok.focus();
+    });
+  }
+
+  var api = window.letuseit = window.letuseit || {};
+  api.alert = function (message, opts) { return open("alert", message, null, opts); };
+  api.confirm = function (message, opts) { return open("confirm", message, null, opts); };
+  api.prompt = function (message, value, opts) { return open("prompt", message, value, opts); };
 })();

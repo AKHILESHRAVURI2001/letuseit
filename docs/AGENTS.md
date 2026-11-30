@@ -14,7 +14,7 @@ index.html          home page: sidebar (Library, Categories, Links), search, too
                     pin, Pinned/Recent views, links section. Never hand-edit lists here.
 registry.js         the ONLY place tools are listed.
 links/links.js      the ONLY place external website links are listed.
-shared/site.js      theme, Home button, sidebar, service worker registration. Never copy it into a tool.
+shared/site.js      theme, Home button, sidebar, dialogs, service worker registration. Never copy it into a tool.
 shared/base.css     palette tokens + base layout, fields, buttons, tables. Every tool links it.
 shared/logo.svg     the logo and favicon. Use it, don't redraw it.
 shared/icon-*.png   app icons (180 apple-touch, 192/512 manifest); og.png is the link preview (1200x630).
@@ -127,6 +127,12 @@ The owner maintains this list. Only add, change or remove links when asked.
 ## UI rules (every page)
 
 - **Light mode is the default and is required.** Every page must look right in light mode first.
+- **One theme toggle:** the light/dark button lives only in the `site.js` Home bar. A tool never adds its own theme
+  button; if a ported app has one, remove it and follow `letuseitTheme.get()` / `.onChange()` instead.
+- **Dialogs:** never use the browser's `alert()`, `confirm()` or `prompt()`. Use the shared, themed ones from
+  `site.js`; they return Promises: `await letuseit.alert(msg)`, `await letuseit.confirm(msg, { ok: 'Delete', danger: true })`
+  (true/false), `await letuseit.prompt(msg, defaultValue)` (string, or null on Cancel). Options: `title`, `ok`, `cancel`,
+  `danger`, `placeholder`.
 - **Dark mode is optional, user-chosen.** It turns on only when the visitor clicks the toggle (saved across all tools by `shared/site.js`). Style it with `:root[data-theme="dark"] { ... }`. **Never** use `@media (prefers-color-scheme: dark)`: the site must not follow the system setting.
 - **Border radius: 6px maximum.** Never more, anywhere (cards, buttons, inputs, badges, modals). No pill shapes, no `999px`. Use `--radius: 6px` and `--radius-sm: 4px`.
 - **Colours: use the palette.** No new random colours. No gradients.
@@ -145,14 +151,19 @@ The owner maintains this list. Only add, change or remove links when asked.
   | `--accent-weak` | `#e3f1ee` | `#14302b` | accent backgrounds |
 
   Status colours (only for meaning, e.g. profit/loss): green `#16692a` / `#7fd495`, red `#a32020` / `#ff9a9a`.
+- **Colours only through CSS variables.** Write every colour once, as a variable: the light value in `:root { ... }`
+  and the dark value in `:root[data-theme="dark"] { ... }`. Rules use `var(--name)` only, never a raw `#hex` or
+  `rgba()`, so switching the theme changes everything and no part stays dark in light mode (or the reverse).
+  Ported apps keep their own variable names; just move each hard-coded colour into a variable with both values.
+  Only exception: print or export output (always printed on white) may use fixed colours.
 - **Responsive, always.** Works from 320px to desktop. No horizontal page scroll. 16px side padding on mobile. Buttons at least 36px tall (filter chips may be 28–32px).
 - **Don't waste space.** Compact header (no big hero), content starts near the top, the tool's main action is visible without scrolling. Tight but readable spacing: 8–10px grid gaps, 12–16px card padding. Use the screen width: the home page goes up to `max-width: 1680px`, tool pages up to `1280px`, both with `clamp(16px, 2.5vw, 32px)` side padding; no narrow centred column with empty sides on wide screens (long text blocks may cap at ~75ch).
 - **Footer.** The home page has a full-width footer pinned to the bottom of the viewport: name + one-line purpose, links (Suggest a tool, Report a problem, Source, License), and a base row with the privacy line and year.
-- **Leave room for the Home bar.** On screens 900px and wider it floats at bottom-left; `.wrap` in `base.css` already
-  keeps 88px bottom padding. Below 900px it sits in the page flow at the top (or in the sidebar strip), so it never
-  covers content. Never hide it: it is the way back to all tools.
-  On wide screens visitors can drag it by its grip; the spot is saved in localStorage `letuseit-bar-pos`
-  (double-click the grip to reset). Keep content clear of the default bottom-left spot.
+- **Leave room for the Home bar.** It is folded into one small menu button that opens Home and the theme toggle,
+  floating at bottom-left on every screen size; `.wrap` in `base.css` already keeps 88px bottom padding. Never hide it:
+  it is the way back to all tools. Visitors can drag it anywhere: by its grip on screens 900px and wider, by the menu
+  button itself on phones. The spot is saved in localStorage `letuseit-bar-pos` (wide) and `letuseit-bar-pos-m`
+  (phones); double-click the grip to reset. Keep content clear of the default bottom-left spot.
 - **Write for end users, never for developers.** No visible text like "Add items in registry.js", "TODO", "Lorem ipsum" or file names. An empty section is hidden, not explained.
 - **No AI slop.** No emoji decoration, no purple/rainbow gradients, no glassmorphism, no glowing shadows, no "Unleash / Supercharge / Seamless / Magic" copy, no fake stats or testimonials. Short, direct copy written like a person.
 - **States.** Show helpful empty-result, loading and error states. Validate input and say what's wrong in plain words.

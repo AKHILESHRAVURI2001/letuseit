@@ -12,4 +12,6 @@
  */
 window.LETUSEIT_TOOLS = [
     { name: "Groww Charges Calculator", path: "growwcalculationcharges/", category: "Finance", description: "Brokerage, taxes and net profit for NSE delivery trades on Groww.", tags: ["stocks", "brokerage", "groww"] },
+    { name: "Markdown Editor", path: "markdown-editor/", category: "Text", description: "Write Markdown with live preview; keep several files and export as MD or HTML.", tags: ["markdown", "editor", "notes"], icon: "text" },
+    { name: "Info & Storage", path: "info-storage/", category: "Productivity", description: "Keep your own sections of notes and details with custom fields, all in your browser.", tags: ["notes", "organizer", "storage"], icon: "other" },
 ];
