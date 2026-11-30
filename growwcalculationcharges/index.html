@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Groww Charges Calculator · letuseit</title>
+    <meta name="description"
+        content="Work out every Groww charge on an NSE delivery trade: STT, stamp duty, exchange fees, brokerage, DP charge and GST, with your real profit.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="letuseit">
+    <meta property="og:title" content="Groww Charges Calculator">
+    <meta property="og:description"
+        content="Every Groww charge on an NSE delivery trade, line by line, with your real profit.">
+    <meta property="og:url" content="https://akhileshravuri2001.github.io/letuseit/growwcalculationcharges/">
+    <meta property="og:image" content="https://akhileshravuri2001.github.io/letuseit/shared/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="../shared/site.js"></script>
+    <link rel="stylesheet" href="../shared/base.css">
+    <style>
+        h2 {
+            margin: 20px 0 8px
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px
+        }
+
+        .inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        label input,
+        label select {
+            margin-top: 4px
+        }
+
+        .sum {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+            gap: 10px;
+            margin-top: 14px
+        }
+
+        .box {
+            padding: 12px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--border-strong);
+            border-radius: var(--radius)
+        }
+
+        .box small {
+            display: block;
+            font-size: 12.5px;
+            color: var(--muted)
+        }
+
+        .box b {
+            display: block;
+            font-size: 22px;
+            line-height: 1.25;
+            font-variant-numeric: tabular-nums
+        }
+
+        .box.get {
+            border-left-color: var(--accent)
+        }
+
+        .box.win {
+            border-left-color: var(--good)
+        }
+
+        .box.win b {
+            color: var(--good)
+        }
+
+        .box.lose {
+            border-left-color: var(--bad)
+        }
+
+        .box.lose b {
+            color: var(--bad)
+        }
+
+        .table-box {
+            margin-top: 10px
+        }
+
+        .table-box table {
+            min-width: 540px
+        }
+
+        td.n,
+        th.n {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums
+        }
+
+        td.c {
+            color: var(--muted);
+            font-size: 13.5px
+        }
+
+        tr.key td {
+            font-weight: 600
+        }
+
+        tr.tot td {
+            background: var(--surface-2);
+            font-weight: 600
+        }
+
+        tr.fin td {
+            background: var(--accent-weak);
+            font-weight: 700
+        }
+
+        .big {
+            font-size: 15px;
+            color: var(--text)
+        }
+
+        .ord {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+            margin-bottom: 8px
+        }
+
+        .ord span {
+            font-weight: 700;
+            padding-bottom: 8px
+        }
+
+        .ord.s {
+            grid-template-columns: auto 1fr 1fr 1fr auto
+        }
+
+        details {
+            margin-top: 10px
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wrap">
+        <h1>Groww Charges Calculator</h1>
+        <p class="lead">Pick a calculator from the sections list. NSE delivery trades.</p>
+
+        <div class="card" style="margin-bottom:14px"><label style="max-width:220px">Investor (changes DP charge)<select
+                    id="g">
+                    <option value="m">Male</option>
+                    <option value="f">Female</option>
+                </select></label></div>
+
+        <section id="quick" data-lui-section="Easy (quick)" data-lui-group="Calculators">
+            <div class="card">
+                <div class="inputs">
+                    <label>Shares<input id="q1" type="number" min="1" value="10" inputmode="numeric"></label>
+                    <label>Buy price (₹)<input id="bp1" type="number" min="0" step="0.01" value="100"
+                            inputmode="decimal"></label>
+                    <label>Sell price (₹)<input id="sp1" type="number" min="0" step="0.01" value="110"
+                            inputmode="decimal"></label>
+                </div>
+                <div class="sum" id="o1"></div>
+                <p class="note big" id="n1"></p>
+            </div>
+        </section>
+
+        <section id="both" data-lui-section="Buy + Sell" data-lui-group="Calculators">
+            <div class="card">
+                <div class="inputs">
+                    <label>Shares<input id="q4" type="number" min="1" value="10" inputmode="numeric"></label>
+                    <label>Buy price (₹)<input id="bp4" type="number" min="0" step="0.01" value="100"
+                            inputmode="decimal"></label>
+                    <label>Sell price (₹)<input id="sp4" type="number" min="0" step="0.01" value="110"
+                            inputmode="decimal"></label>
+                </div>
+                <div class="sum" id="o4"></div>
+                <p class="note big" id="n4"></p>
+            </div>
+            <h2>When you BUY</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Charge</th>
+                            <th>Rate</th>
+                            <th>How it is calculated</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb4"></tbody>
+                </table>
+            </div>
+            <h2>When you SELL</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Charge</th>
+                            <th>Rate</th>
+                            <th>How it is calculated</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ts4"></tbody>
+                </table>
+            </div>
+            <h2>Your real profit</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>What</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pl4"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="many" data-lui-section="Buy only" data-lui-group="Calculators">
+            <div class="card">
+                <p class="note" style="margin-top:0">Bought shares at different times? Add each buy as a separate order.
+                    Every order pays its own brokerage.</p>
+                <div id="ords"></div>
+                <button class="btn" id="add" type="button">+ Add another buy</button>
+                <div class="sum" id="o5"></div>
+                <p class="note big" id="n5"></p>
+            </div>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Shares × price</th>
+                            <th class="n">Share value</th>
+                            <th class="n">Charges</th>
+                            <th class="n">You pay</th>
+                        </tr>
+                    </thead>
+                    <tbody id="t5"></tbody>
+                </table>
+            </div>
+            <div id="s5"></div>
+        </section>
+
+        <section id="msell" data-lui-section="Sell only" data-lui-group="Calculators">
+            <div class="card">
+                <p class="note" style="margin-top:0">Sold shares in parts? Add each sell as a separate order. Every
+                    order pays its own brokerage. Orders on the same day share one DP charge. Use a different day number
+                    for a different day.</p>
+                <div id="sords"></div>
+                <button class="btn" id="sadd" type="button">+ Add another sell</button>
+                <div class="inputs" style="margin-top:14px"><label>Total you paid for these shares (₹) – optional<input
+                            id="paid6" type="number" min="0" step="0.01" value="" inputmode="decimal"
+                            placeholder="To see your profit"></label></div>
+                <div class="sum" id="o6"></div>
+                <p class="note big" id="n6"></p>
+            </div>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Day</th>
+                            <th>Shares × price</th>
+                            <th class="n">Share value</th>
+                            <th class="n">Charges (without DP)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="t6"></tbody>
+                </table>
+            </div>
+            <h2>DP charge (once per day)</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th class="n">Sell value</th>
+                            <th class="n">DP charge</th>
+                            <th class="n">GST on DP (18%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="d6"></tbody>
+                </table>
+            </div>
+            <div id="s6"></div>
+        </section>
+
+        <section id="info" data-lui-section="Rates and rules" data-lui-group="Reference">
+            <h2 style="margin-top:0">Example: a ₹100 share, buy 10 and sell at ₹110</h2>
+            <p class="note" style="margin-top:0">Follow this one example to understand every row. Then use the
+                calculator sections for your own numbers.</p>
+            <h2>Buying 10 shares at ₹100</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Charge</th>
+                            <th>Rate</th>
+                            <th>How it is calculated</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="">
+                            <td>Share value</td>
+                            <td>—</td>
+                            <td class="c">10 shares × ₹100</td>
+                            <td class="n">₹1,000.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>STT (government tax)</td>
+                            <td>0.1%</td>
+                            <td class="c">1,000 × 0.1%</td>
+                            <td class="n">+ ₹1.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Stamp duty</td>
+                            <td>0.015%</td>
+                            <td class="c">1,000 × 0.015%</td>
+                            <td class="n">+ ₹0.15</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Exchange + SEBI + IPFT fees</td>
+                            <td>0.00327%</td>
+                            <td class="c">1,000 × 0.00327%</td>
+                            <td class="n">+ ₹0.03</td>
+                        </tr>
+                        <tr class="key">
+                            <td>STANDARD CHARGES (combined)</td>
+                            <td>0.11827%</td>
+                            <td class="c">1.00 + 0.15 + 0.03 (about 1,000 × 0.11827%)</td>
+                            <td class="n">+ ₹1.18</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Brokerage (Groww fee)</td>
+                            <td>0.1%, min ₹5</td>
+                            <td class="c">0.1% of 1,000 = ₹1, which is under ₹5, so ₹5</td>
+                            <td class="n">+ ₹5.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>GST</td>
+                            <td>18%</td>
+                            <td class="c">18% × (5.00 brokerage + 0.03 exchange fees)</td>
+                            <td class="n">+ ₹0.91</td>
+                        </tr>
+                        <tr class="tot">
+                            <td>Total charges</td>
+                            <td></td>
+                            <td class="c">1.18 + 5.00 + 0.91</td>
+                            <td class="n">+ ₹7.09</td>
+                        </tr>
+                        <tr class="fin">
+                            <td>YOU PAY</td>
+                            <td></td>
+                            <td class="c">1,000.00 + 7.09</td>
+                            <td class="n">= ₹1,007.09</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h2>Selling the same 10 shares at ₹110</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Charge</th>
+                            <th>Rate</th>
+                            <th>How it is calculated</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="">
+                            <td>Share value</td>
+                            <td>—</td>
+                            <td class="c">10 shares × ₹110</td>
+                            <td class="n">₹1,100.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>STT (government tax)</td>
+                            <td>0.1%</td>
+                            <td class="c">1,100 × 0.1%</td>
+                            <td class="n">− ₹1.10</td>
+                        </tr>
+                        <tr class="">
+                            <td>Stamp duty</td>
+                            <td>Not charged</td>
+                            <td class="c">No stamp duty when selling</td>
+                            <td class="n">₹0.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Exchange + SEBI + IPFT fees</td>
+                            <td>0.00327%</td>
+                            <td class="c">1,100 × 0.00327%</td>
+                            <td class="n">− ₹0.04</td>
+                        </tr>
+                        <tr class="key">
+                            <td>STANDARD CHARGES (combined)</td>
+                            <td>0.10327%</td>
+                            <td class="c">1.10 + 0.04 (about 1,100 × 0.10327%)</td>
+                            <td class="n">− ₹1.14</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Brokerage (Groww fee)</td>
+                            <td>0.1%, min ₹5</td>
+                            <td class="c">0.1% of 1,100 = ₹1.10, under ₹5, so ₹5</td>
+                            <td class="n">− ₹5.00</td>
+                        </tr>
+                        <tr class="key">
+                            <td>DP charge</td>
+                            <td>Fixed ₹20</td>
+                            <td class="c">Same for 1 share or 1,000 shares</td>
+                            <td class="n">− ₹20.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>GST</td>
+                            <td>18%</td>
+                            <td class="c">18% × (5.00 brokerage + 0.04 exchange fees + 20.00 DP)</td>
+                            <td class="n">− ₹4.51</td>
+                        </tr>
+                        <tr class="tot">
+                            <td>Total charges</td>
+                            <td></td>
+                            <td class="c">1.14 + 5.00 + 20.00 + 4.51</td>
+                            <td class="n">− ₹30.64</td>
+                        </tr>
+                        <tr class="fin">
+                            <td>YOU RECEIVE</td>
+                            <td></td>
+                            <td class="c">1,100.00 − 30.64</td>
+                            <td class="n">= ₹1,069.36</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h2>Result of this example</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>What</th>
+                            <th class="n">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>You received when selling</td>
+                            <td class="n">₹1,069.36</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>You paid when buying</td>
+                            <td class="n">− ₹1,007.09</td>
+                        </tr>
+                        <tr class="fin">
+                            <td>REAL PROFIT</td>
+                            <td class="n">₹62.27</td>
+                        </tr>
+                        <tr>
+                            <td>Profit you expected (₹1,100 − ₹1,000)</td>
+                            <td class="n">₹100.00</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Charges that took the difference (7.09 + 30.64)</td>
+                            <td class="n">₹37.73</td>
+                        </tr>
+                        <tr class="key">
+                            <td>Same trade with only 1 share</td>
+                            <td class="n">Loss of ₹20.03, because the ₹20 DP charge stays the same</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <h2>All charges and their rates</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Charge</th>
+                            <th>What it is</th>
+                            <th class="n">Buying</th>
+                            <th class="n">Selling</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="ch">
+                            <td>STT</td>
+                            <td class="c">Government tax</td>
+                            <td class="n">0.1%</td>
+                            <td class="n">0.1%</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Stamp duty</td>
+                            <td class="c">Government charge</td>
+                            <td class="n">0.015%</td>
+                            <td class="n">Not charged</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>NSE exchange fee</td>
+                            <td class="c">Stock exchange fee</td>
+                            <td class="n">0.00307%</td>
+                            <td class="n">0.00307%</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>SEBI fee</td>
+                            <td class="c">Market regulator fee</td>
+                            <td class="n">0.0001%</td>
+                            <td class="n">0.0001%</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>IPFT fee</td>
+                            <td class="c">Exchange investor fund</td>
+                            <td class="n">0.0001%</td>
+                            <td class="n">0.0001%</td>
+                        </tr>
+                        <tr class="key">
+                            <td>STANDARD CHARGES (combined)</td>
+                            <td class="c">The 5 rows above added together</td>
+                            <td class="n">0.11827%</td>
+                            <td class="n">0.10327%</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>Brokerage</td>
+                            <td class="c">Groww fee, per order (rule below)</td>
+                            <td class="n">0.1%, ₹5 to ₹20</td>
+                            <td class="n">0.1%, ₹5 to ₹20</td>
+                        </tr>
+                        <tr class="key">
+                            <td>DP charge</td>
+                            <td class="c">Fee for taking shares out of Demat. Once per stock per day</td>
+                            <td class="n">Not charged</td>
+                            <td class="n">₹20 (male) or ₹19.75 (female)</td>
+                        </tr>
+                        <tr class="ch">
+                            <td>GST</td>
+                            <td class="c">Tax on brokerage, exchange, SEBI, IPFT fees and DP charge. Not on STT or stamp
+                                duty</td>
+                            <td class="n">18%</td>
+                            <td class="n">18%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Brokerage rule</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Rule</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Take 0.1% of the order value. Maximum ₹20.</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>If that is less than ₹5, charge the lower of ₹5 or 2.5% of the order value.</td>
+                        </tr>
+                        <tr class="key">
+                            <td>Per order</td>
+                            <td>Brokerage is charged on each executed order, so several small orders can cost more.</td>
+                        </tr>
+                        <tr>
+                            <td>UPI Mandate</td>
+                            <td>Paying with UPI Mandate balance instead costs 1% brokerage with no ₹20 cap. This
+                                calculator uses the normal rate.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order value</th>
+                            <th class="n">Brokerage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>₹100</td>
+                            <td class="n">₹2.50</td>
+                        </tr>
+                        <tr>
+                            <td>₹150</td>
+                            <td class="n">₹3.75</td>
+                        </tr>
+                        <tr>
+                            <td>₹200 to ₹5,000</td>
+                            <td class="n">₹5.00</td>
+                        </tr>
+                        <tr>
+                            <td>₹10,000</td>
+                            <td class="n">₹10.00</td>
+                        </tr>
+                        <tr>
+                            <td>₹15,000</td>
+                            <td class="n">₹15.00</td>
+                        </tr>
+                        <tr class="tot">
+                            <td>₹20,000 and above</td>
+                            <td class="n">₹20.00 (maximum)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>DP charge details</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Situation</th>
+                            <th class="n">DP charge (before GST)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Male investor, sell value ₹100 or more</td>
+                            <td class="n">₹20.00 (₹3.50 depository + ₹16.50 Groww)</td>
+                        </tr>
+                        <tr>
+                            <td>Female investor, sell value ₹100 or more</td>
+                            <td class="n">₹19.75 (₹3.25 depository + ₹16.50 Groww)</td>
+                        </tr>
+                        <tr>
+                            <td>Sell value below ₹100</td>
+                            <td class="n">Only depository part (₹3.50 male, ₹3.25 female)</td>
+                        </tr>
+                        <tr class="key">
+                            <td>How often</td>
+                            <td class="n">Once per stock, per day, not per share</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Applies to</h2>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Covered</th>
+                            <th>Not covered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>NSE equity delivery (buy and hold)</td>
+                            <td>Intraday, F&amp;O, MTF, BSE (rates can differ)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="note">Rates checked against <a href="https://groww.in/pricing" target="_blank"
+                rel="noopener">groww.in/pricing</a> on 30 Nov 2026. They can change. Amounts are estimates and can
+            differ by a few paise from your contract note. Not financial advice.</p>
+    </main>
+    <script>
+        var $ = function (i) { return document.getElementById(i) };
+        function n(v) { return Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }
+        function f(v) { return (v < 0 ? "-" : "") + "₹" + n(v) }
+        function num(i) { return +$(i).value || 0 }
+        function qty(i) { return Math.max(1, Math.floor(num(i))) }
+        function fem() { return $("g").value === "f" }
+        function brok(V) { var b = Math.min(V * 0.001, 20); if (b < 5) b = Math.min(5, V * 0.025); return b }
+        function buy(q, p) { var V = q * p, stt = V * 0.001, st = V * 0.00015, ex = V * 0.0000327, br = brok(V), gst = 0.18 * (br + ex), tot = stt + st + ex + br + gst; return { V: V, stt: stt, st: st, ex: ex, br: br, gst: gst, tot: tot, net: V + tot } }
+        function sell(q, p) { var V = q * p, stt = V * 0.001, ex = V * 0.0000327, br = brok(V), dp = V >= 100 ? (fem() ? 19.75 : 20) : (fem() ? 3.25 : 3.5), gst = 0.18 * (br + ex + dp), tot = stt + ex + br + dp + gst; return { V: V, stt: stt, ex: ex, br: br, dp: dp, gst: gst, tot: tot, net: V - tot } }
+        function row(c, a, b, d, cls) { return '<tr class="' + (cls || "") + '"><td>' + a + '</td><td>' + b + '</td><td class="c">' + c + '</td><td class="n">' + d + '</td></tr>' }
+        function box(c, l, v) { return '<div class="box ' + c + '"><small>' + l + '</small><b>' + v + '</b></div>' }
+        var RULE = "0.1% of order value (max ₹20). If that is under ₹5, charge ₹5 (or 2.5% of value if lower)";
+        function buyRows(q, p, B) {
+            var c = n(B.V); return row(q + " × ₹" + n(p), "Share value", "—", f(B.V)) +
+                row(c + " × 0.1%", "STT (government tax)", "0.1%", "+ " + f(B.stt), "ch") +
+                row(c + " × 0.015%", "Stamp duty (government)", "0.015%", "+ " + f(B.st), "ch") +
+                row(c + " × 0.00327%", "Exchange + SEBI + IPFT fees", "0.00327%", "+ " + f(B.ex), "ch") +
+                row(c + " × 0.11827% = the 3 rows above added together", "STANDARD CHARGES (combined)", "0.11827%", "+ " + f(B.stt + B.st + B.ex), "key") +
+                row(RULE, "Brokerage (Groww fee)", "0.1%, min ₹5", "+ " + f(B.br), "ch") +
+                row("18% × (brokerage + exchange fees)", "GST", "18%", "+ " + f(B.gst), "ch") +
+                row("Standard charges + brokerage + GST", "Total charges", "", "+ " + f(B.tot), "tot") +
+                row("Share value + total charges", "YOU PAY", "", "= " + f(B.net), "fin")
+        }
+        function sellRows(q, p, S) {
+            var c = n(S.V); return row(q + " × ₹" + n(p), "Share value", "—", f(S.V)) +
+                row(c + " × 0.1%", "STT (government tax)", "0.1%", "− " + f(S.stt), "ch") +
+                row("No stamp duty when selling", "Stamp duty", "Not charged", "₹0.00") +
+                row(c + " × 0.00327%", "Exchange + SEBI + IPFT fees", "0.00327%", "− " + f(S.ex), "ch") +
+                row(c + " × 0.10327% = the 2 rows above added together", "STANDARD CHARGES (combined)", "0.10327%", "− " + f(S.stt + S.ex), "key") +
+                row(RULE, "Brokerage (Groww fee)", "0.1%, min ₹5", "− " + f(S.br), "ch") +
+                row("Fixed amount, same for 1 share or 1,000 shares" + (S.V < 100 ? " (sell value under ₹100: only depository part)" : ""), "DP charge", "Fixed ₹" + n(S.dp), "− " + f(S.dp), "key") +
+                row("18% × (brokerage + exchange fees + DP charge)", "GST", "18%", "− " + f(S.gst), "ch") +
+                row("Standard charges + brokerage + DP charge + GST", "Total charges", "", "− " + f(S.tot), "tot") +
+                row("Share value − total charges", "YOU RECEIVE", "", "= " + f(S.net), "fin")
+        }
+        function breakEven(q, payTotal) { var lo = 0, hi = payTotal / q * 5 + 500; for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (sell(q, m).net >= payTotal) hi = m; else lo = m } return hi }
+        function plBox(pl) { return box(pl >= 0 ? "win" : "lose", "Real " + (pl >= 0 ? "profit" : "loss"), f(pl)) }
+
+        function quick() {
+            var q = qty("q1"), B = buy(q, num("bp1")), S = sell(q, num("sp1")), pl = S.net - B.net;
+            $("o1").innerHTML = box("pay", "You pay (buy)", f(B.net)) + box("get", "You receive (sell)", f(S.net)) + plBox(pl) + box("tot", "Total charges (buy + sell)", f(B.tot + S.tot));
+            $("n1").textContent = "Charges: " + f(B.tot) + " on buying and " + f(S.tot) + " on selling. To avoid a loss, sell above about ₹" + n(breakEven(q, B.net)) + " per share."
+        }
+        function buyOnly() {
+            var q = qty("q2"), p = num("bp2"), B = buy(q, p);
+            $("o2").innerHTML = box("pay", "You pay", f(B.net)) + box("tot", "Total charges", f(B.tot)) + box("tot", "Charge per share", f(B.tot / q));
+            $("t2").innerHTML = buyRows(q, p, B)
+        }
+        function sellOnly() {
+            var q = qty("q3"), p = num("sp3"), S = sell(q, p);
+            $("o3").innerHTML = box("get", "You receive", f(S.net)) + box("tot", "Total charges", f(S.tot)) + box("tot", "Charge per share", f(S.tot / q));
+            $("t3").innerHTML = sellRows(q, p, S)
+        }
+        function both() {
+            var q = qty("q4"), bp = num("bp4"), sp = num("sp4"), B = buy(q, bp), S = sell(q, sp), pl = S.net - B.net;
+            $("o4").innerHTML = box("pay", "You pay (buy)", f(B.net)) + box("get", "You receive (sell)", f(S.net)) + plBox(pl) + box("tot", "Total charges (buy + sell)", f(B.tot + S.tot));
+            $("n4").textContent = "To avoid a loss, sell above about ₹" + n(breakEven(q, B.net)) + " per share.";
+            $("tb4").innerHTML = buyRows(q, bp, B); $("ts4").innerHTML = sellRows(q, sp, S);
+            $("pl4").innerHTML = '<tr><td>You received when selling</td><td class="n">' + f(S.net) + '</td></tr><tr><td>You paid when buying</td><td class="n">− ' + f(B.net) + '</td></tr><tr class="fin"><td>REAL PROFIT / LOSS</td><td class="n">' + f(pl) + '</td></tr><tr><td>Profit you expected (sell value − buy value)</td><td class="n">' + f(S.V - B.V) + '</td></tr><tr class="ch"><td>Charges that took the difference</td><td class="n">' + f(B.tot + S.tot) + '</td></tr>'
+        }
+
+        var orders = [{ q: 1, p: 100 }, { q: 20, p: 100 }, { q: 15, p: 100 }];
+        function drawOrders() { $("ords").innerHTML = orders.map(function (o, i) { return '<div class="ord"><span>#' + (i + 1) + '</span><label>Shares<input type="number" min="1" inputmode="numeric" data-i="' + i + '" data-k="q" value="' + o.q + '"></label><label>Price (₹)<input type="number" min="0" step="0.01" inputmode="decimal" data-i="' + i + '" data-k="p" value="' + o.p + '"></label>' + (orders.length > 1 ? '<button class="btn" type="button" data-del="' + i + '" aria-label="Remove order ' + (i + 1) + '">Remove</button>' : '<span></span>') + '</div>' }).join("") }
+        function many() {
+            var tq = 0, tv = 0, tc = 0, tp = 0, h = "", k = 0;
+            orders.forEach(function (o, i) {
+                var q = Math.floor(+o.q || 0), p = +o.p || 0; if (q < 1 || p <= 0) return; var B = buy(q, p); k++; tq += q; tv += B.V; tc += B.tot; tp += B.net;
+                h += '<tr><td>#' + (i + 1) + '</td><td>' + q + ' × ₹' + n(p) + '</td><td class="n">' + f(B.V) + '</td><td class="n">' + f(B.tot) + '</td><td class="n">' + f(B.net) + '</td></tr>'
+            });
+            h += '<tr class="tot"><td colspan="2">TOTAL (' + tq + ' shares)</td><td class="n">' + f(tv) + '</td><td class="n">' + f(tc) + '</td><td class="n">' + f(tp) + '</td></tr>';
+            $("t5").innerHTML = h;
+            var one = tq ? buy(tq, tv / tq).tot : 0;
+            $("o5").innerHTML = box("pay", "You paid in total", f(tp)) + box("tot", "Total buying charges", f(tc)) + box("tot", "Average cost per share", tq ? f(tp / tq) : "₹0.00");
+            $("n5").textContent = k > 1 ? "Buying in " + k + " orders cost " + f(tc - one) + " more in charges than buying all shares in one order." : "";
+            var d = ""; orders.forEach(function (o, i) {
+                var q = Math.floor(+o.q || 0), p = +o.p || 0; if (q < 1 || p <= 0) return; var B = buy(q, p);
+                d += '<details><summary>Full breakdown of buy #' + (i + 1) + ' (' + q + ' × ₹' + n(p) + ')</summary><div class="table-box"><table><thead><tr><th>Charge</th><th>Rate</th><th>How it is calculated</th><th class="n">Amount (₹)</th></tr></thead><tbody>' + buyRows(q, p, B) + '</tbody></table></div></details>'
+            });
+            $("s5").innerHTML = d
+        }
+
+
+        var sorders = [{ q: 1, p: 110, d: 1 }, { q: 20, p: 110, d: 1 }, { q: 15, p: 110, d: 2 }];
+        function drawS() { $("sords").innerHTML = sorders.map(function (o, i) { return '<div class="ord s"><span>#' + (i + 1) + '</span><label>Shares<input type="number" min="1" inputmode="numeric" data-i="' + i + '" data-k="q" value="' + o.q + '"></label><label>Price (₹)<input type="number" min="0" step="0.01" inputmode="decimal" data-i="' + i + '" data-k="p" value="' + o.p + '"></label><label>Day<input type="number" min="1" inputmode="numeric" data-i="' + i + '" data-k="d" value="' + o.d + '"></label>' + (sorders.length > 1 ? '<button class="btn" type="button" data-del="' + i + '" aria-label="Remove sell ' + (i + 1) + '">Remove</button>' : '<span></span>') + '</div>' }).join("") }
+        function msell() {
+            var days = {}, tq = 0, tv = 0, tc = 0, h = "", dh = "", k = 0;
+            sorders.forEach(function (o, i) {
+                var q = Math.floor(+o.q || 0), p = +o.p || 0, d = Math.max(1, Math.floor(+o.d || 1)); if (q < 1 || p <= 0) return;
+                var V = q * p, ch = V * 0.001 + V * 0.0000327 + brok(V) + 0.18 * (brok(V) + V * 0.0000327); k++; tq += q; tv += V; tc += ch; days[d] = (days[d] || 0) + V;
+                h += '<tr><td>#' + (i + 1) + '</td><td>Day ' + d + '</td><td>' + q + ' × ₹' + n(p) + '</td><td class="n">' + f(V) + '</td><td class="n">' + f(ch) + '</td></tr>'
+            });
+            h += '<tr class="tot"><td colspan="3">TOTAL (' + tq + ' shares)</td><td class="n">' + f(tv) + '</td><td class="n">' + f(tc) + '</td></tr>';
+            var dpt = 0, nd = 0; Object.keys(days).sort(function (a, b) { return a - b }).forEach(function (d) { var V = days[d], dp = V >= 100 ? (fem() ? 19.75 : 20) : (fem() ? 3.25 : 3.5), g = 0.18 * dp; dpt += dp + g; nd++; dh += '<tr><td>Day ' + d + '</td><td class="n">' + f(V) + '</td><td class="n">' + f(dp) + '</td><td class="n">' + f(g) + '</td></tr>' });
+            dh += '<tr class="key"><td>TOTAL DP (' + nd + (nd === 1 ? ' day' : ' days') + ')</td><td></td><td></td><td class="n">' + f(dpt) + '</td></tr>';
+            var sd = ""; sorders.forEach(function (o, i) {
+                var q = Math.floor(+o.q || 0), p = +o.p || 0; if (q < 1 || p <= 0) return; var V = q * p, c = n(V), stt = V * 0.001, ex = V * 0.0000327, br = brok(V), g = 0.18 * (br + ex);
+                sd += '<details><summary>Full breakdown of sell #' + (i + 1) + ' (' + q + ' × ₹' + n(p) + ', without DP)</summary><div class="table-box"><table><thead><tr><th>Charge</th><th>Rate</th><th>How it is calculated</th><th class="n">Amount (₹)</th></tr></thead><tbody>' +
+                    row(q + " × ₹" + n(p), "Share value", "—", f(V)) + row(c + " × 0.1%", "STT (government tax)", "0.1%", "− " + f(stt), "ch") + row(c + " × 0.00327%", "Exchange + SEBI + IPFT fees", "0.00327%", "− " + f(ex), "ch") + row(c + " × 0.10327% = the 2 rows above added together", "STANDARD CHARGES (combined)", "0.10327%", "− " + f(stt + ex), "key") + row(RULE, "Brokerage (Groww fee)", "0.1%, min ₹5", "− " + f(br), "ch") + row("18% × (brokerage + exchange fees)", "GST", "18%", "− " + f(g), "ch") + row("Standard charges + brokerage + GST", "Charges for this order", "", "− " + f(stt + ex + br + g), "tot") + '</tbody></table></div></details>'
+            });
+            $("s6").innerHTML = sd;
+            $("t6").innerHTML = h; $("d6").innerHTML = dh;
+            var tot = tc + dpt, rec = tv - tot, paid = num("paid6"), b = box("get", "You receive in total", f(rec)) + box("tot", "Total selling charges", f(tot)) + box("tot", "DP charges in total", f(dpt));
+            if (paid > 0) b += plBox(rec - paid);
+            $("o6").innerHTML = b;
+            var one = tq ? sell(tq, tv / tq).tot : 0;
+            $("n6").textContent = k > 1 ? "Selling in " + k + " orders over " + nd + (nd === 1 ? " day" : " days") + " cost " + f(tot - one) + " more in charges than selling all shares in one order." : "";
+        }
+        function all() { quick(); both(); many(); msell() }
+        document.querySelectorAll("section input,#g").forEach(function (e) { e.addEventListener("input", function () { if (e.dataset && e.dataset.i !== undefined) { orders[+e.dataset.i][e.dataset.k] = +e.value || 0 } all() }) });
+        $("ords").addEventListener("input", function (e) { var t = e.target; if (t.dataset.i !== undefined) { orders[+t.dataset.i][t.dataset.k] = +t.value || 0; many() } });
+        $("ords").addEventListener("click", function (e) { var d = e.target.getAttribute("data-del"); if (d !== null) { orders.splice(+d, 1); drawOrders(); many() } });
+        $("sords").addEventListener("input", function (e) { var t = e.target; if (t.dataset.i !== undefined) { sorders[+t.dataset.i][t.dataset.k] = +t.value || 0; msell() } });
+        $("sords").addEventListener("click", function (e) { var d = e.target.getAttribute("data-del"); if (d !== null) { sorders.splice(+d, 1); drawS(); msell() } });
+        $("sadd").addEventListener("click", function () { var l = sorders[sorders.length - 1] || { p: 110, d: 1 }; sorders.push({ q: 1, p: l.p, d: l.d }); drawS(); msell() });
+        $("add").addEventListener("click", function () { var l = orders[orders.length - 1] || { p: 100 }; orders.push({ q: 1, p: l.p }); drawOrders(); many() });
+        drawOrders(); drawS(); all();
+    </script>
+</body>
+
+</html>
