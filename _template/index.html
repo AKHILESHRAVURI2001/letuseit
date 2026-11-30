@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tool Name · letuseit</title>
+  <meta name="description" content="One sentence on what this tool does.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="letuseit">
+  <meta property="og:title" content="Tool Name · letuseit">
+  <meta property="og:description" content="One sentence on what this tool does.">
+  <meta property="og:url" content="https://akhileshravuri2001.github.io/letuseit/tool-folder/">
+  <meta property="og:image" content="https://akhileshravuri2001.github.io/letuseit/shared/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Required: theme, Home button, sidebar, site icon, caching. Keep this line in every tool, inside <head>. -->
+  <script src="../shared/site.js"></script>
+  <!-- Required: palette tokens (light + dark), layout, fields, buttons, tables. -->
+  <link rel="stylesheet" href="../shared/base.css">
+  <style>
+    /* Only what is specific to this tool. Use the tokens: var(--surface), var(--accent), var(--radius)... */
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Tool Name</h1>
+    <p class="lead">One sentence on what this tool does.</p>
+
+    <!--
+      ONE feature: delete the two <section> blocks below and put the tool UI in one .panel.
+
+      SEVERAL features: give each its own <section data-lui-section="Label">.
+      With 2 or more, shared/site.js adds a collapsible sidebar listing them
+      (a drawer on mobile) and shows one section at a time. The id becomes the URL hash.
+      Many features? Add data-lui-group="Category" to put them under collapsible
+      headings in the sidebar. 6+ sections also get a search box.
+
+      Ready-made classes from base.css: .panel .grid .split .field .btn .btn.primary
+      .stats .stat(.main/.good/.bad) .table-box .note .err .row
+    -->
+    <section class="panel" id="first" data-lui-section="First feature" data-lui-group="Main">
+      <h2>First feature</h2>
+    </section>
+
+    <section class="panel" id="second" data-lui-section="Second feature" data-lui-group="Main">
+      <h2>Second feature</h2>
+    </section>
+  </main>
+</body>
+</html>

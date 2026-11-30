@@ -1,0 +1,23 @@
+name: Tool or feature request
+description: Suggest a new tool, or a feature for an existing one.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Tool name
+      placeholder: e.g. JSON Formatter, or an existing tool's name
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What should it do?
+      placeholder: The everyday task it helps with, in one or two sentences.
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      placeholder: e.g. Finance, Dev, Text, Images
