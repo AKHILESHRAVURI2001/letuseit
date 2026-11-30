@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · letuseit</title>
+  <meta name="robots" content="noindex">
+  <script>try{if(localStorage.getItem("letuseit-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+  <style>
+    :root { --bg:#f4f4f1; --surface:#fff; --text:#17191c; --muted:#5c636b; --border:#dcdcd6; --accent:#0d7a6b; --on-accent:#fff; color-scheme: light; }
+    :root[data-theme="dark"] { --bg:#0f1113; --surface:#171a1d; --text:#e6e8ea; --muted:#a0a8b0; --border:#2a2f34; --accent:#3cc4ac; --on-accent:#0f1113; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    .box { max-width:400px; width:100%; background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:6px; padding:18px; }
+    h1 { font-size:18px; margin:0 0 4px; }
+    p { margin:0 0 14px; color:var(--muted); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; }
+    a { display:inline-flex; align-items:center; height:36px; padding:0 14px; border-radius:6px; text-decoration:none; font-weight:600; }
+    .go { background:var(--accent); color:var(--on-accent); }
+    .back { color:var(--text); border:1px solid var(--border); }
+    .back:hover { border-color:var(--accent); color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Page not found</h1>
+    <p>This tool may have moved, or you're offline and haven't opened it before.</p>
+    <div class="row">
+      <a class="go" id="home" href="./">Go to all tools</a>
+      <a class="back" id="back" href="./" hidden>Go back</a>
+    </div>
+  </div>
+  <script>
+    // GitHub Pages serves this file for any missing path, at any depth, so relative links
+    // can't be trusted. Find the real site root: the folder that holds registry.js.
+    (function () {
+      var home = document.getElementById("home");
+      function use(root) {
+        var href = location.protocol === "file:" ? root + "index.html" : root;
+        home.href = href;
+        var icon = document.createElement("link");
+        icon.rel = "icon";
+        icon.type = "image/svg+xml";
+        icon.href = root + "shared/logo.svg";
+        document.head.appendChild(icon);
+      }
+      if (history.length > 1 && document.referrer) {
+        var back = document.getElementById("back");
+        back.hidden = false;
+        back.addEventListener("click", function (e) { e.preventDefault(); history.back(); });
+      }
+      // Opened from disk: this file sits in the root folder.
+      if (location.protocol === "file:") { use(location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "")); return; }
+
+      // Candidate roots, deepest first: /a/b/c/ -> /a/b/, /a/, /
+      var parts = location.pathname.split("/").slice(1, -1), cands = [];
+      for (var i = parts.length; i >= 0; i--) cands.push("/" + parts.slice(0, i).join("/") + (i ? "/" : ""));
+      // Best guess straight away (project site on github.io = first folder), then confirm.
+      var guess = /\.github\.io$/.test(location.hostname) && parts[0] ? "/" + parts[0] + "/" : "/";
+      use(location.origin + guess);
+      if (!window.fetch) return;
+      (function next(k) {
+        if (k >= cands.length) return;
+        fetch(cands[k] + "registry.js", { method: "HEAD", cache: "no-store" })
+          .then(function (r) { if (r.ok) use(location.origin + cands[k]); else next(k + 1); })
+          .catch(function () { next(k + 1); });
+      })(0);
+    })();
+  </script>
+</body>
+</html>
